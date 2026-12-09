@@ -18,7 +18,6 @@ import {
   Plug,
   Scale,
   Settings,
-  Sparkles,
   Sun,
   Trophy,
   Wrench,
@@ -27,6 +26,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { t } from '../../i18n/translations';
 import { AppSectionId, Language } from '../../types';
+import { BrandLogo } from '../common/BrandLogo';
 
 const NAV_ITEMS: Array<{ id: AppSectionId; icon: React.ComponentType<{ className?: string }>; badgeKey?: string }> = [
   { id: 'dashboard', icon: LayoutDashboard },
@@ -82,14 +82,12 @@ export function Sidebar({
         {/* Header / Brand */}
         <div className="flex items-center justify-between px-3.5 h-14 border-b border-slate-800/60 dark:border-slate-800">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-8 h-8 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
-              <Sparkles className="w-4 h-4" />
-            </div>
+            <BrandLogo size={32} className="shadow-md shadow-indigo-500/20 rounded-xl" />
             {!collapsed && (
               <div className="truncate">
                 <div className="font-bold text-sm tracking-tight">{t(settings.language, 'appName')}</div>
                 <div className="text-[10px] opacity-65 truncate">
-                  {readyCount > 0 ? `${readyCount} API Ready` : 'Demo + 328 Resources'}
+                  {readyCount > 0 ? `${readyCount} API Ready • saifistudio` : 'by saifistudio'}
                 </div>
               </div>
             )}
@@ -174,6 +172,12 @@ export function Sidebar({
               </select>
             </div>
           </div>
+
+          {!collapsed && (
+            <div className="text-center text-[10px] opacity-55 pt-1 border-t border-slate-800/20">
+              © 2026 <span className="font-semibold text-indigo-400">saifistudio</span>
+            </div>
+          )}
         </div>
       </aside>
     </>

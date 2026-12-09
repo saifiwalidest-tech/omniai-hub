@@ -83,3 +83,10 @@ npx wrangler deploy
 ```
 
 Then paste your Worker URL into **Settings → Optional Backend Proxy** in OmniAI Hub.
+
+---
+
+## Intellectual Property & Credits
+
+- **Copyright © 2026 `saifistudio`** — OmniAI Hub. All rights reserved.
+

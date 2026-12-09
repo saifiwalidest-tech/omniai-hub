@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="omniaiGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="55%" stop-color="#8b5cf6" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#omniaiGrad)" />
+  <circle cx="32" cy="32" r="15" stroke="#ffffff" stroke-width="2.5" stroke-opacity="0.9" />
+  <path
+    d="M32 13V21M32 43V51M13 32H21M43 32H51"
+    stroke="#ffffff"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-opacity="0.85"
+  />
+  <path
+    d="M32 23L34.7 29.3L41 32L34.7 34.7L32 41L29.3 34.7L23 32L29.3 29.3L32 23Z"
+    fill="#ffffff"
+  />
+</svg>

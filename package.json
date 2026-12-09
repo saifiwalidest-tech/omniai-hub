@@ -2,6 +2,7 @@
   "name": "omniai-hub",
   "private": true,
   "version": "1.0.0",
+  "author": "saifistudio",
   "type": "module",
   "description": "Unified AI Hub for accessing free and open-weight AI models with smart fallback, multi-provider adapters, and local-first security.",
   "scripts": {

@@ -16,7 +16,6 @@ import {
   RefreshCw,
   Search,
   Send,
-  Sparkles,
   Square,
   Trash2,
   X,
@@ -29,6 +28,7 @@ import { getAdapterForProvider } from '../../services/providers/adapter';
 import { exportConversationAsJson, exportConversationAsMarkdown } from '../../services/storage/db';
 import { AIModel, ChatAttachment, ChatMessage, ClassifiedError, Conversation } from '../../types';
 import { AvailabilityBadge } from '../common/Badges';
+import { BrandLogo } from '../common/BrandLogo';
 import { MarkdownRenderer } from '../common/MarkdownRenderer';
 import { ModelSelectorDropdown } from './ModelSelectorDropdown';
 
@@ -562,10 +562,11 @@ export function ChatView() {
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {!activeConversation || activeConversation.messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center max-w-xl mx-auto space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
-                <Sparkles className="w-7 h-7" />
+              <BrandLogo size={56} className="rounded-2xl shadow-lg shadow-indigo-500/20" />
+              <div>
+                <h2 className="text-xl font-bold">OmniAI Hub</h2>
+                <div className="text-[11px] opacity-60 mt-0.5">© 2026 saifistudio</div>
               </div>
-              <h2 className="text-xl font-bold">OmniAI Hub</h2>
               <p className="text-xs sm:text-sm opacity-75 leading-relaxed">
                 {settings.language === 'ar'
                   ? 'تحدث مع مختلف نماذج الذكاء الاصطناعي المجانية من مكان واحد، وانتقل بسلاسة إلى نموذج بديل عند انتهاء الحصة دون فقدان سياق محادثتك.'

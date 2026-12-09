@@ -5,7 +5,6 @@ import {
   MessageSquare,
   Plug,
   Scale,
-  Sparkles,
   Star,
   Zap,
 } from 'lucide-react';
@@ -15,6 +14,7 @@ import { useApp } from '../../context/AppContext';
 import { t } from '../../i18n/translations';
 import { CatalogItem, CatalogSection } from '../../types';
 import { AvailabilityBadge, PricingBadge } from '../common/Badges';
+import { BrandLogo } from '../common/BrandLogo';
 
 const catalog = catalogRaw as CatalogItem[];
 const sections = sectionsRaw as CatalogSection[];
@@ -44,12 +44,12 @@ export function DashboardView() {
     <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-6 overflow-y-auto h-full">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
-            <Sparkles className="w-6 h-6 text-indigo-400" />
-            <span>{t(settings.language, 'nav_dashboard')}</span>
-          </h1>
-          <p className="text-xs sm:text-sm opacity-70 mt-1">{t(settings.language, 'appTagline')}</p>
+        <div className="flex items-center gap-3">
+          <BrandLogo size={38} className="rounded-xl shadow-md shadow-indigo-500/20" />
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold">{t(settings.language, 'nav_dashboard')}</h1>
+            <p className="text-xs sm:text-sm opacity-70 mt-0.5">{t(settings.language, 'appTagline')}</p>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -261,6 +261,15 @@ export function DashboardView() {
           ))}
         </div>
       </div>
+
+      {/* Copyright Footer */}
+      <footer className="pt-2 pb-4 text-center text-xs opacity-60">
+        {settings.language === 'ar'
+          ? 'جميع حقوق الملكية الفكرية محفوظة © 2026 saifistudio — OmniAI Hub'
+          : settings.language === 'fr'
+            ? 'Tous droits réservés © 2026 saifistudio — OmniAI Hub'
+            : 'Copyright © 2026 saifistudio — OmniAI Hub. All rights reserved.'}
+      </footer>
     </div>
   );
 }

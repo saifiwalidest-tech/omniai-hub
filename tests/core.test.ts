@@ -89,7 +89,7 @@ describe('Error Classifier & Smart Fallback Safety Rules', () => {
       'google-gemini::gemini-2.5-flash',
       models,
       msgs,
-      new Set(),
+      new Set(['pollinations::openai-fast']),
       true
     );
     expect(ranked.length).toBeGreaterThan(0);

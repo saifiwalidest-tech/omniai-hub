@@ -143,6 +143,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         [providerId]: {
           ...existing,
           apiKey: '',
+          apiKeys: [],
+          activeKeyIndex: 0,
           status: 'unconfigured' as const,
           lastError: undefined,
         },
@@ -252,7 +254,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         availability = pState?.status === 'connected' ? 'available' : 'unknown';
       } else if (pDef?.authMode === 'optional_key') {
         availability = pState?.apiKey || proxyActive ? 'available' : 'unknown';
-      } else if (pState?.apiKey?.trim() || (proxyActive && (settings.useProxyForAllProviders || (settings.useProxyForCorsProviders && pDef && !pDef.corsFriendlyInBrowser)))) {
+      } else if (
+        pState?.apiKey?.trim() ||
+        (pState?.apiKeys && pState.apiKeys.some((k) => k.trim())) ||
+        (proxyActive &&
+          (settings.useProxyForAllProviders ||
+            (settings.useProxyForCorsProviders && pDef && !pDef.corsFriendlyInBrowser)))
+      ) {
         availability = 'available';
       } else {
         availability = 'needs_key';

@@ -44,13 +44,29 @@ function shouldUseProxy(provider: ProviderDefinition, settings: AppSettings): bo
   return false;
 }
 
+export function resolveKeyPool(state: ProviderUserState | undefined): string[] {
+  if (!state) return [];
+  const raw: string[] = [];
+  if (state.apiKey?.trim()) raw.push(state.apiKey.trim());
+  if (Array.isArray(state.apiKeys)) {
+    for (const k of state.apiKeys) {
+      const trimmed = k.trim();
+      if (trimmed && !raw.includes(trimmed)) raw.push(trimmed);
+    }
+  }
+  return raw;
+}
+
 function buildUrlAndHeaders(
   provider: ProviderDefinition,
   endpointPath: string,
   state: ProviderUserState | undefined,
-  settings: AppSettings
+  settings: AppSettings,
+  keyOverride?: string
 ): { url: string; headers: Record<string, string> } {
-  const apiKey = state?.apiKey?.trim() || '';
+  const pool = resolveKeyPool(state);
+  const idx = state?.activeKeyIndex && state.activeKeyIndex < pool.length ? state.activeKeyIndex : 0;
+  const apiKey = keyOverride ?? pool[idx] ?? '';
   const baseUrl = (state?.customBaseUrl?.trim() || provider.baseUrl).replace(/\/+$/, '');
   const cleanPath = endpointPath.replace(/^\/+/, '');
   const useProxy = shouldUseProxy(provider, settings);
@@ -207,14 +223,39 @@ const geminiAdapter: ProviderAdapter = {
       ? `models/${model.modelId}:streamGenerateContent?alt=sse`
       : `models/${model.modelId}:generateContent`;
 
-    const { url, headers } = buildUrlAndHeaders(provider, endpoint, providerState, settings);
-    const res = await fetch(url, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(body),
-      signal,
-    });
-    if (!res.ok) await parseErrorResponse(res, provider.name);
+    const keyPool = resolveKeyPool(providerState);
+    const orderedKeys = keyPool.length > 0 ? keyPool : [''];
+    let res: Response | null = null;
+    let lastErr: unknown = null;
+
+    for (let attempt = 0; attempt < orderedKeys.length; attempt++) {
+      const { url, headers } = buildUrlAndHeaders(
+        provider,
+        endpoint,
+        providerState,
+        settings,
+        orderedKeys[attempt]
+      );
+      const attemptRes = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+        signal,
+      });
+      if (attemptRes.ok) {
+        res = attemptRes;
+        break;
+      }
+      if (attemptRes.status === 429 && attempt < orderedKeys.length - 1) {
+        lastErr = attemptRes;
+        continue;
+      }
+      await parseErrorResponse(attemptRes, provider.name);
+    }
+    if (!res) {
+      if (lastErr instanceof Response) await parseErrorResponse(lastErr, provider.name);
+      throw new Error('Request failed across configured Gemini key pool');
+    }
 
     if (settings.streamResponses && res.body) {
       const reader = res.body.getReader();
@@ -334,14 +375,55 @@ const openaiCompatibleAdapter: ProviderAdapter = {
       stream: settings.streamResponses,
     };
 
-    const { url, headers } = buildUrlAndHeaders(provider, 'chat/completions', providerState, settings);
-    const res = await fetch(url, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(payload),
-      signal,
-    });
-    if (!res.ok) await parseErrorResponse(res, provider.name);
+    const keyPool = resolveKeyPool(providerState);
+    const startIdx =
+      providerState?.activeKeyIndex && providerState.activeKeyIndex < keyPool.length
+        ? providerState.activeKeyIndex
+        : 0;
+    const orderedKeys =
+      keyPool.length > 0
+        ? [...keyPool.slice(startIdx), ...keyPool.slice(0, startIdx)]
+        : [''];
+
+    let res: Response | null = null;
+    let lastErr: unknown = null;
+
+    for (let attempt = 0; attempt < orderedKeys.length; attempt++) {
+      const candidateKey = orderedKeys[attempt];
+      const { url, headers } = buildUrlAndHeaders(
+        provider,
+        'chat/completions',
+        providerState,
+        settings,
+        candidateKey
+      );
+      const attemptRes = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+        signal,
+      });
+
+      if (attemptRes.ok) {
+        res = attemptRes;
+        break;
+      }
+
+      // Only rotate to next key in pool on 429 rate-limit / quota errors; never loop on 401/402/403
+      if (attemptRes.status === 429 && attempt < orderedKeys.length - 1) {
+        lastErr = attemptRes;
+        continue;
+      }
+
+      await parseErrorResponse(attemptRes, provider.name);
+    }
+
+    if (!res) {
+      if (lastErr instanceof Response) {
+        await parseErrorResponse(lastErr, provider.name);
+      }
+      throw new Error('Request failed across configured key pool');
+    }
 
     if (settings.streamResponses && res.body) {
       const reader = res.body.getReader();

@@ -118,6 +118,8 @@ export interface ProviderDefinition {
 export interface ProviderUserState {
   providerId: ProviderId;
   apiKey: string;
+  apiKeys?: string[];
+  activeKeyIndex?: number;
   enabled: boolean;
   customBaseUrl?: string;
   status: ConnectionStatus;

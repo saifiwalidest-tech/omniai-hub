@@ -84,4 +84,46 @@ describe('Provider Adapters & Demo Sandbox', () => {
 
     vi.unstubAllGlobals();
   });
+
+  it('rotates through Multi-Key Pool on HTTP 429 and succeeds on next key', async () => {
+    const mistralProvider = BUILTIN_PROVIDERS.find((p) => p.id === 'mistral')!;
+    const mistralModel = BUILTIN_MODELS.find((m) => m.id === 'mistral::mistral-small-latest')!;
+    const adapter = getAdapterForProvider(mistralProvider);
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: { message: 'Rate limit exceeded' } }), {
+          status: 429,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            choices: [{ message: { content: 'Success from key #2' } }],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const res = await adapter.sendChat({
+      provider: mistralProvider,
+      providerState: {
+        providerId: 'mistral',
+        apiKey: 'key_one',
+        apiKeys: ['key_one', 'key_two'],
+        enabled: true,
+        status: 'connected',
+      },
+      model: mistralModel,
+      messages: [{ id: 'u1', role: 'user', content: 'hello', createdAt: Date.now() }],
+      settings: { ...DEFAULT_SETTINGS, streamResponses: false },
+    });
+
+    expect(res.text).toBe('Success from key #2');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+  });
 });

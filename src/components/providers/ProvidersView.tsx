@@ -6,6 +6,7 @@ import {
   Eye,
   EyeOff,
   KeyRound,
+  Layers,
   Plus,
   RefreshCw,
   ShieldAlert,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { t } from '../../i18n/translations';
+import { resolveKeyPool } from '../../services/providers/adapter';
 import { maskApiKey } from '../../services/storage/db';
 import { PricingBadge } from '../common/Badges';
 
@@ -32,6 +34,8 @@ export function ProvidersView() {
   } = useApp();
 
   const [revealedKeys, setRevealedKeys] = useState<Record<string, boolean>>({});
+  const [poolOpenFor, setPoolOpenFor] = useState<Record<string, boolean>>({});
+  const [poolInputFor, setPoolInputFor] = useState<Record<string, string>>({});
   const [testingId, setTestingId] = useState<string | null>(null);
   const [fetchingId, setFetchingId] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -304,6 +308,74 @@ export function ProvidersView() {
                   {st.apiKey && !revealed && (
                     <div className="text-[10px] opacity-55 font-mono">Saved locally: {maskApiKey(st.apiKey)}</div>
                   )}
+
+                  {/* Multi-Key Rotation Pool */}
+                  <div className="pt-1">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <button
+                        type="button"
+                        onClick={() => setPoolOpenFor((prev) => ({ ...prev, [p.id]: !prev[p.id] }))}
+                        className="inline-flex items-center gap-1.5 text-indigo-400 hover:underline"
+                      >
+                        <Layers className="w-3.5 h-3.5" />
+                        <span>
+                          {settings.language === 'ar'
+                            ? `مجمع المفاتيح المتعددة (${resolveKeyPool(st).length} مفتاح — تدوير تلقائي عند 429)`
+                            : `Multi-Key Pool (${resolveKeyPool(st).length} keys — auto-rotate on 429)`}
+                        </span>
+                      </button>
+                    </div>
+
+                    {poolOpenFor[p.id] && (
+                      <div className="mt-2 p-2.5 rounded-xl border border-indigo-500/30 bg-indigo-500/5 space-y-2">
+                        <p className="text-[10px] opacity-75">
+                          {settings.language === 'ar'
+                            ? 'الصق مفاتيح متعددة (مفتاح في كل سطر أو مفصولة بفاصلة). تُحفظ محلياً في المتصفح فقط ويدور النظام بينها تلقائياً عند حدوث 429.'
+                            : 'Paste multiple keys (one per line or comma-separated). Stored locally in your browser only and auto-rotated on 429.'}
+                        </p>
+                        <textarea
+                          rows={3}
+                          value={poolInputFor[p.id] ?? ''}
+                          onChange={(e) => setPoolInputFor((prev) => ({ ...prev, [p.id]: e.target.value }))}
+                          placeholder="mstrl_...&#10;mstrl_..."
+                          className="w-full p-2 rounded-lg border border-slate-700/40 bg-transparent text-[11px] font-mono focus:outline-none focus:border-indigo-500"
+                        />
+                        <div className="flex items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const raw = poolInputFor[p.id] || '';
+                              const parsed = raw
+                                .split(/[\n,\s]+/)
+                                .map((s) => s.trim())
+                                .filter(Boolean);
+                              if (parsed.length === 0) return;
+                              const merged = Array.from(new Set([...resolveKeyPool(st), ...parsed]));
+                              updateProviderState(p.id, {
+                                apiKey: st.apiKey || merged[0],
+                                apiKeys: merged,
+                                status: st.status === 'unconfigured' ? 'unconfigured' : st.status,
+                              });
+                              setPoolInputFor((prev) => ({ ...prev, [p.id]: '' }));
+                            }}
+                            className="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold"
+                          >
+                            {settings.language === 'ar' ? 'إضافة إلى المجمع' : 'Add to Pool'}
+                          </button>
+
+                          {resolveKeyPool(st).length > 0 && (
+                            <span className="text-[10px] opacity-70 font-mono">
+                              {resolveKeyPool(st)
+                                .slice(0, 3)
+                                .map((k) => maskApiKey(k))
+                                .join(' · ')}
+                              {resolveKeyPool(st).length > 3 ? ` (+${resolveKeyPool(st).length - 3})` : ''}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
 

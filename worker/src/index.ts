@@ -143,36 +143,58 @@ export default {
       return Response.json({ error: `Unknown provider: ${providerId}` }, { status: 404, headers });
     }
 
-    // Prefer server-side secret; fallback to user-supplied header only if explicitly sent
-    const serverKey = env[provider.secretKey] as string | undefined;
-    const clientKey = request.headers.get('X-User-Api-Key') || undefined;
-    const apiKey = serverKey || clientKey;
+    // Prefer server-side secret (supports comma-separated multi-keys for 429 rotation);
+    // fallback to user-supplied header only if explicitly sent
+    const serverRaw = (env[provider.secretKey] as string | undefined) || '';
+    const clientRaw = request.headers.get('X-User-Api-Key') || '';
+    const keyPool = (serverRaw || clientRaw)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
 
-    if (!apiKey && providerId !== 'ovhcloud') {
+    if (keyPool.length === 0 && providerId !== 'ovhcloud') {
       return Response.json(
         { error: `No API key configured on Worker or provided for ${providerId}` },
         { status: 401, headers }
       );
     }
 
-    const targetUrl = new URL(`${provider.baseUrl}/${upstreamPath}`);
-    url.searchParams.forEach((v, k) => {
-      if (k !== 'key') targetUrl.searchParams.set(k, v);
-    });
+    const requestBodyText =
+      request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.text();
 
-    const upstreamHeaders = new Headers();
-    upstreamHeaders.set('Content-Type', 'application/json');
-    if (provider.style === 'gemini') {
-      if (apiKey) targetUrl.searchParams.set('key', apiKey);
-    } else if (apiKey) {
-      upstreamHeaders.set('Authorization', `Bearer ${apiKey}`);
+    const orderedKeys = keyPool.length > 0 ? keyPool : [''];
+    let upstreamRes: Response | null = null;
+
+    for (let i = 0; i < orderedKeys.length; i++) {
+      const apiKey = orderedKeys[i];
+      const targetUrl = new URL(`${provider.baseUrl}/${upstreamPath}`);
+      url.searchParams.forEach((v, k) => {
+        if (k !== 'key') targetUrl.searchParams.set(k, v);
+      });
+
+      const upstreamHeaders = new Headers();
+      upstreamHeaders.set('Content-Type', 'application/json');
+      if (provider.style === 'gemini') {
+        if (apiKey) targetUrl.searchParams.set('key', apiKey);
+      } else if (apiKey) {
+        upstreamHeaders.set('Authorization', `Bearer ${apiKey}`);
+      }
+
+      const attempt = await fetch(targetUrl.toString(), {
+        method: request.method,
+        headers: upstreamHeaders,
+        body: requestBodyText,
+      });
+
+      upstreamRes = attempt;
+      if (attempt.status !== 429 || i === orderedKeys.length - 1) {
+        break;
+      }
     }
 
-    const upstreamRes = await fetch(targetUrl.toString(), {
-      method: request.method,
-      headers: upstreamHeaders,
-      body: request.method === 'GET' || request.method === 'HEAD' ? undefined : await request.text(),
-    });
+    if (!upstreamRes) {
+      return Response.json({ error: 'Upstream proxy error' }, { status: 502, headers });
+    }
 
     const responseHeaders = new Headers(headers);
     const contentType = upstreamRes.headers.get('Content-Type');

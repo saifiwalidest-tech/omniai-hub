@@ -2,6 +2,29 @@ import { AIModel, ProviderDefinition } from '../types';
 
 export const BUILTIN_PROVIDERS: ProviderDefinition[] = [
   {
+    id: 'pollinations',
+    name: 'Pollinations AI (Zero-Key)',
+    nameAr: 'بولينيشنز AI (جاهز بدون مفتاح)',
+    protocol: 'openai-compatible',
+    baseUrl: 'https://text.pollinations.ai',
+    chatPath: 'openai',
+    modelsPath: 'models',
+    officialUrl: 'https://pollinations.ai/',
+    apiKeyUrl: 'https://enter.pollinations.ai/',
+    descriptionAr:
+      'يعمل فوراً داخل المتصفح دون الحاجة لمفتاح API عبر نقطة text.pollinations.ai/openai، مع إمكانية إضافة مفتاحك الخاص اختيارياً.',
+    descriptionEn:
+      'Works immediately in-browser with zero API key via text.pollinations.ai/openai; optional user key supported.',
+    descriptionFr:
+      'Fonctionne immédiatement sans clé API via text.pollinations.ai/openai ; clé personnelle optionnelle.',
+    pricingTier: 'free_limited',
+    knownLimits: 'Anonymous rate-limited free tier (no credit card or key needed)',
+    noCardVerified: true,
+    noPhoneVerified: true,
+    authMode: 'optional_key',
+    corsFriendlyInBrowser: true,
+  },
+  {
     id: 'google-gemini',
     name: 'Google AI Studio / Gemini',
     nameAr: 'جوجل AI Studio / Gemini',
@@ -172,6 +195,27 @@ export const BUILTIN_PROVIDERS: ProviderDefinition[] = [
     corsFriendlyInBrowser: true,
   },
   {
+    id: 'llm7',
+    name: 'LLM7.io',
+    nameAr: 'LLM7.io (80+ نموذج)',
+    protocol: 'openai-compatible',
+    baseUrl: 'https://api.llm7.io/v1',
+    officialUrl: 'https://llm7.io/',
+    apiKeyUrl: 'https://token.llm7.io/',
+    descriptionAr:
+      'بوابة متوافقة مع OpenAI تضم 80+ نموذجاً حديثاً. قائمة النماذج متاحة مباشرة والدردشة تستخدم مفتاحك المجاني من token.llm7.io.',
+    descriptionEn:
+      'OpenAI-compatible gateway listing 80+ models. Live model list is public; chat completions require a free token from token.llm7.io.',
+    descriptionFr:
+      'Passerelle compatible OpenAI (80+ modèles). Chat via jeton gratuit sur token.llm7.io.',
+    pricingTier: 'free_limited',
+    knownLimits: 'Free tier rate limits (free token from token.llm7.io)',
+    noCardVerified: true,
+    noPhoneVerified: null,
+    authMode: 'api_key',
+    corsFriendlyInBrowser: true,
+  },
+  {
     id: 'ovhcloud',
     name: 'OVHcloud AI Endpoints',
     nameAr: 'OVHcloud AI (أوروبي مجاني)',
@@ -281,6 +325,31 @@ export const BUILTIN_PROVIDERS: ProviderDefinition[] = [
 ];
 
 export const BUILTIN_MODELS: AIModel[] = [
+  // Pollinations Zero-Key
+  {
+    id: 'pollinations::openai-fast',
+    modelId: 'openai-fast',
+    name: 'Pollinations Fast (Zero-Key)',
+    company: 'Pollinations.ai',
+    providerId: 'pollinations',
+    providerName: 'Pollinations AI (Zero-Key)',
+    type: 'text',
+    pricingTier: 'free_limited',
+    knownLimit: 'Free anonymous rate-limited access (no key required)',
+    contextLength: 128000,
+    availability: 'available',
+    capabilities: ['chat', 'coding', 'arabic', 'writing', 'research', 'multilingual'],
+    openWeight: true,
+    license: 'Various / Community',
+    localRunnable: false,
+    noCardVerified: true,
+    noPhoneVerified: true,
+    supportsStreaming: true,
+    supportsImages: false,
+    supportsFiles: true,
+    supportsAudio: false,
+    qualityRank: 84,
+  },
   // Google AI Studio / Gemini
   {
     id: 'google-gemini::gemini-2.5-flash',

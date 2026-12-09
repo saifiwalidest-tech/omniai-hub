@@ -33,7 +33,7 @@ export interface ProviderAdapter {
   sendChat(req: CompletionRequest): Promise<CompletionResponse>;
 }
 
-function shouldUseProxy(provider: ProviderDefinition, settings: AppSettings): boolean {
+function shouldUseProxy(provider: ProviderDefinition, settings: AppSettings, hasUserKey: boolean): boolean {
   if (!settings.proxyUrl.trim()) return false;
   if (provider.protocol === 'ollama' || provider.protocol === 'demo') return false;
   if (provider.baseUrl.startsWith('http://localhost') || provider.baseUrl.startsWith('http://127.0.0.1')) {
@@ -41,6 +41,8 @@ function shouldUseProxy(provider: ProviderDefinition, settings: AppSettings): bo
   }
   if (settings.useProxyForAllProviders) return true;
   if (settings.useProxyForCorsProviders && !provider.corsFriendlyInBrowser) return true;
+  // Hybrid mode: if user hasn't entered their own key for an api_key provider, route via proxy so server secrets can serve it
+  if (!hasUserKey && provider.authMode === 'api_key') return true;
   return false;
 }
 
@@ -69,7 +71,7 @@ function buildUrlAndHeaders(
   const apiKey = keyOverride ?? pool[idx] ?? '';
   const baseUrl = (state?.customBaseUrl?.trim() || provider.baseUrl).replace(/\/+$/, '');
   const cleanPath = endpointPath.replace(/^\/+/, '');
-  const useProxy = shouldUseProxy(provider, settings);
+  const useProxy = shouldUseProxy(provider, settings, Boolean(apiKey));
 
   if (useProxy) {
     const proxyBase = settings.proxyUrl.trim().replace(/\/+$/, '');
@@ -312,13 +314,18 @@ const openaiCompatibleAdapter: ProviderAdapter = {
   },
 
   async fetchModels(provider, state, settings) {
-    const { url, headers } = buildUrlAndHeaders(provider, 'models', state, settings);
+    const { url, headers } = buildUrlAndHeaders(
+      provider,
+      provider.modelsPath || 'models',
+      state,
+      settings
+    );
     const res = await fetch(url, { method: 'GET', headers });
     if (!res.ok) await parseErrorResponse(res, provider.name);
     const data = await res.json();
     const items = Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : [];
     return items.slice(0, 120).map((m: Record<string, unknown>): AIModel => {
-      const id = String(m.id || '');
+      const id = String(m.id || m.name || '');
       const pricing = m.pricing as Record<string, unknown> | undefined;
       const isFreeOpenRouter =
         id.endsWith(':free') ||
@@ -392,7 +399,7 @@ const openaiCompatibleAdapter: ProviderAdapter = {
       const candidateKey = orderedKeys[attempt];
       const { url, headers } = buildUrlAndHeaders(
         provider,
-        'chat/completions',
+        provider.chatPath || 'chat/completions',
         providerState,
         settings,
         candidateKey

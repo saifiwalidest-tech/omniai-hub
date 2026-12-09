@@ -55,6 +55,16 @@ const PROVIDER_UPSTREAMS: Record<string, { baseUrl: string; secretKey: keyof Env
     secretKey: 'COHERE_API_KEY',
     style: 'openai',
   },
+  llm7: {
+    baseUrl: 'https://api.llm7.io/v1',
+    secretKey: 'LLM7_API_KEY',
+    style: 'openai',
+  },
+  pollinations: {
+    baseUrl: 'https://text.pollinations.ai',
+    secretKey: 'POLLINATIONS_API_KEY',
+    style: 'openai',
+  },
   ovhcloud: {
     baseUrl: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1',
     secretKey: 'OVHCLOUD_API_KEY',
@@ -143,11 +153,11 @@ export default {
       return Response.json({ error: `Unknown provider: ${providerId}` }, { status: 404, headers });
     }
 
-    // Prefer server-side secret (supports comma-separated multi-keys for 429 rotation);
-    // fallback to user-supplied header only if explicitly sent
+    // User BYOK key (X-User-Api-Key) overrides server secret when supplied;
+    // otherwise falls back automatically to server-side Cloudflare Secrets (supports comma-separated multi-keys).
     const serverRaw = (env[provider.secretKey] as string | undefined) || '';
     const clientRaw = request.headers.get('X-User-Api-Key') || '';
-    const keyPool = (serverRaw || clientRaw)
+    const keyPool = (clientRaw || serverRaw)
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);

@@ -76,6 +76,7 @@ export interface CatalogItem {
 }
 
 export type ProviderId =
+  | 'pollinations'
   | 'google-gemini'
   | 'openrouter'
   | 'groq'
@@ -84,6 +85,7 @@ export type ProviderId =
   | 'anyapi'
   | 'mistral'
   | 'cohere'
+  | 'llm7'
   | 'ovhcloud'
   | 'siliconflow'
   | 'ollama-local'
@@ -100,6 +102,8 @@ export interface ProviderDefinition {
   nameAr: string;
   protocol: 'gemini' | 'openai-compatible' | 'cohere' | 'ollama' | 'demo';
   baseUrl: string;
+  chatPath?: string;
+  modelsPath?: string;
   officialUrl: string;
   apiKeyUrl: string;
   descriptionAr: string;

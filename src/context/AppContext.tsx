@@ -40,6 +40,7 @@ interface AppContextValue {
   testProviderConnection: (providerId: ProviderId) => Promise<{ ok: boolean; message: string }>;
   fetchProviderModels: (providerId: ProviderId) => Promise<{ ok: boolean; count: number; message?: string }>;
   models: AIModel[];
+  proxyConfiguredProviders: string[];
   rateLimitedModelIds: Set<string>;
   markModelRateLimited: (modelId: string) => void;
   clearRateLimited: (modelId?: string) => void;
@@ -64,6 +65,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [discoveredByProvider, setDiscoveredByProvider] = useState<Record<string, AIModel[]>>(() =>
     loadDiscoveredModels<AIModel>()
   );
+  const [proxyConfiguredProviders, setProxyConfiguredProviders] = useState<string[]>([]);
   const [rateLimitedModelIds, setRateLimitedModelIds] = useState<Set<string>>(() => new Set());
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
@@ -79,6 +81,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       html.classList.remove('dark');
     }
   }, [settings.language, settings.theme]);
+
+  // Probe configured Backend Proxy health to discover server-side preconfigured keys
+  useEffect(() => {
+    const proxy = settings.proxyUrl.trim().replace(/\/+$/, '');
+    if (!proxy) {
+      setProxyConfiguredProviders([]);
+      return;
+    }
+    let cancelled = false;
+    fetch(`${proxy}/health`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.ok && Array.isArray(data.configuredProviders)) {
+          setProxyConfiguredProviders(data.configuredProviders);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setProxyConfiguredProviders([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [settings.proxyUrl]);
 
   // Load conversations from IndexedDB on mount
   useEffect(() => {
@@ -96,7 +121,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           archived: false,
           createdAt: Date.now(),
           updatedAt: Date.now(),
-          activeModelId: 'demo::omniai-demo-flash',
+          activeModelId: 'pollinations::openai-fast',
           messages: [],
         };
         setConversations([initial]);
@@ -253,13 +278,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       } else if (pDef?.authMode === 'local_none') {
         availability = pState?.status === 'connected' ? 'available' : 'unknown';
       } else if (pDef?.authMode === 'optional_key') {
-        availability = pState?.apiKey || proxyActive ? 'available' : 'unknown';
+        availability = pDef.corsFriendlyInBrowser || pState?.apiKey || proxyActive ? 'available' : 'unknown';
       } else if (
         pState?.apiKey?.trim() ||
         (pState?.apiKeys && pState.apiKeys.some((k) => k.trim())) ||
-        (proxyActive &&
-          (settings.useProxyForAllProviders ||
-            (settings.useProxyForCorsProviders && pDef && !pDef.corsFriendlyInBrowser)))
+        (proxyActive && proxyConfiguredProviders.includes(model.providerId))
       ) {
         availability = 'available';
       } else {
@@ -268,7 +291,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       return { ...model, availability };
     });
-  }, [discoveredByProvider, providers, providerStates, rateLimitedModelIds, settings]);
+  }, [discoveredByProvider, providers, providerStates, proxyConfiguredProviders, rateLimitedModelIds, settings]);
 
   const markModelRateLimited = useCallback((modelId: string) => {
     setRateLimitedModelIds((prev) => {
@@ -379,6 +402,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     testProviderConnection,
     fetchProviderModels,
     models,
+    proxyConfiguredProviders,
     rateLimitedModelIds,
     markModelRateLimited,
     clearRateLimited,

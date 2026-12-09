@@ -9,6 +9,7 @@ import {
   Edit3,
   FileText,
   Image as ImageIcon,
+  KeyRound,
   MessageSquarePlus,
   PanelLeftClose,
   PanelLeftOpen,
@@ -47,6 +48,8 @@ export function ChatView() {
     settings,
     providers,
     providerStates,
+    updateProviderState,
+    proxyConfiguredProviders,
     models,
     rateLimitedModelIds,
     markModelRateLimited,
@@ -70,6 +73,7 @@ export function ChatView() {
   const [editingTitleId, setEditingTitleId] = useState<string | null>(null);
   const [editingTitleValue, setEditingTitleValue] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [quickKeyInput, setQuickKeyInput] = useState('');
   const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
   const [lastErrorState, setLastErrorState] = useState<{
     error: ClassifiedError;
@@ -760,7 +764,78 @@ export function ChatView() {
         </div>
 
         {/* Composer Area */}
-        <div className="p-3 border-t border-slate-800/30">
+        <div className="p-3 border-t border-slate-800/30 space-y-2">
+          {/* Inline Quick Key Bar when active model needs a key (or user wants to override with their own key) */}
+          {activeModel && activeModel.availability === 'needs_key' && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <KeyRound className="w-4 h-4 text-amber-400 shrink-0" />
+                <span className="truncate">
+                  {settings.language === 'ar'
+                    ? `نموذج ${activeModel.name} يحتاج مفتاح API — أدخل مفتاحك الشخصي هنا أو اختر Pollinations المجاني بدون مفتاح:`
+                    : `${activeModel.name} requires an API key — paste your personal key here or switch to Zero-Key Pollinations:`}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 w-full sm:w-auto">
+                <input
+                  type="password"
+                  value={quickKeyInput}
+                  onChange={(e) => setQuickKeyInput(e.target.value)}
+                  placeholder="API Key (sk-..., gsk_..., AIza..., mstrl_...)"
+                  className="flex-1 sm:w-52 px-2.5 py-1 rounded-lg border border-amber-500/30 bg-slate-950/60 text-xs font-mono focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const keys = quickKeyInput
+                      .split(/[\n,\s]+/)
+                      .map((s) => s.trim())
+                      .filter(Boolean);
+                    if (keys.length === 0) return;
+                    updateProviderState(activeModel.providerId, {
+                      apiKey: keys[0],
+                      apiKeys: keys,
+                      enabled: true,
+                    });
+                    setQuickKeyInput('');
+                  }}
+                  className="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-[11px]"
+                >
+                  {settings.language === 'ar' ? 'تفعيل' : 'Activate'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const zeroKey = models.find((m) => m.id === 'pollinations::openai-fast');
+                    if (zeroKey) handleModelSwitch(zeroKey);
+                  }}
+                  className="px-2.5 py-1 rounded-lg border border-slate-600/50 hover:bg-slate-800/40 text-[11px]"
+                >
+                  Zero-Key
+                </button>
+              </div>
+            </div>
+          )}
+
+          {activeModel && activeModel.availability === 'available' && (
+            <div className="flex items-center justify-between px-1 text-[10px] opacity-65">
+              <span>
+                {providerStates[activeModel.providerId]?.apiKey?.trim() ||
+                (providerStates[activeModel.providerId]?.apiKeys?.length ?? 0) > 0
+                  ? settings.language === 'ar'
+                    ? '🔑 يعمل بمفتاحك الشخصي (BYOK)'
+                    : '🔑 Using your personal API key (BYOK)'
+                  : proxyConfiguredProviders.includes(activeModel.providerId)
+                    ? settings.language === 'ar'
+                      ? '☁️ يعمل بمفتاح المنصة عبر الخادم الآمن (ويمكنك وضع مفتاحك في المزودين)'
+                      : '☁️ Using Platform Proxy key (you can override with your own key in Providers)'
+                    : settings.language === 'ar'
+                      ? '⚡ جاهز مباشرة بدون مفتاح API (ويمكنك إضافة مفتاحك في المزودين)'
+                      : '⚡ Ready without API key (optional personal key supported)'}
+              </span>
+            </div>
+          )}
+
           <div
             className={`rounded-2xl border p-2.5 space-y-2 ${
               isDark ? 'bg-slate-900 border-slate-700/70' : 'bg-white border-slate-300 shadow-xs'

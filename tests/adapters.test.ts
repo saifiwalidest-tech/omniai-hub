@@ -126,4 +126,53 @@ describe('Provider Adapters & Demo Sandbox', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     vi.unstubAllGlobals();
   });
+
+  it('routes Pollinations Zero-Key without Authorization header and uses Hybrid Proxy when user key is absent', async () => {
+    const pollinations = BUILTIN_PROVIDERS.find((p) => p.id === 'pollinations')!;
+    const pollinationsModel = BUILTIN_MODELS.find((m) => m.id === 'pollinations::openai-fast')!;
+    const adapter = getAdapterForProvider(pollinations);
+
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      new Response(JSON.stringify({ choices: [{ message: { content: 'Zero-key reply' } }] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const res = await adapter.sendChat({
+      provider: pollinations,
+      model: pollinationsModel,
+      messages: [{ id: 'u1', role: 'user', content: 'hi', createdAt: Date.now() }],
+      settings: { ...DEFAULT_SETTINGS, streamResponses: false },
+    });
+
+    expect(res.text).toBe('Zero-key reply');
+    expect(fetchMock.mock.calls[0][0]).toBe('https://text.pollinations.ai/openai');
+
+    // Hybrid proxy check: Groq without user key routes through configured proxyUrl
+    const groq = BUILTIN_PROVIDERS.find((p) => p.id === 'groq')!;
+    const groqModel = BUILTIN_MODELS.find((m) => m.id === 'groq::llama-3.3-70b-versatile')!;
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ choices: [{ message: { content: 'Proxy key reply' } }] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    const proxyRes = await adapter.sendChat({
+      provider: groq,
+      model: groqModel,
+      messages: [{ id: 'u2', role: 'user', content: 'hi', createdAt: Date.now() }],
+      settings: {
+        ...DEFAULT_SETTINGS,
+        streamResponses: false,
+        proxyUrl: 'https://proxy.example.workers.dev',
+      },
+    });
+
+    expect(proxyRes.text).toBe('Proxy key reply');
+    expect(fetchMock.mock.calls[1][0]).toBe('https://proxy.example.workers.dev/proxy/groq/chat/completions');
+    vi.unstubAllGlobals();
+  });
 });

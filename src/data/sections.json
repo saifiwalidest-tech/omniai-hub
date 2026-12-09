@@ -1,0 +1,212 @@
+[
+  {
+    "id": "open-weight-models",
+    "order": 1,
+    "icon": "Brain",
+    "ar": "نماذج مفتوحة الأوزان",
+    "en": "Open-Weight Models",
+    "fr": "Modèles Open-Weight",
+    "appSection": "models",
+    "count": 39
+  },
+  {
+    "id": "free-api-providers",
+    "order": 2,
+    "icon": "Plug",
+    "ar": "مزودو API المجانيون",
+    "en": "Free API Providers",
+    "fr": "Fournisseurs API Gratuits",
+    "appSection": "providers",
+    "count": 57
+  },
+  {
+    "id": "image-video-generation",
+    "order": 3,
+    "icon": "Image",
+    "ar": "توليد الصور والفيديو",
+    "en": "Image & Video Generation",
+    "fr": "Génération Image & Vidéo",
+    "appSection": "media",
+    "count": 11
+  },
+  {
+    "id": "free-api-routers",
+    "order": 4,
+    "icon": "GitFork",
+    "ar": "موجهات وبوابات API",
+    "en": "Free API Routers",
+    "fr": "Routeurs API Gratuits",
+    "appSection": "routers",
+    "count": 5
+  },
+  {
+    "id": "local-inference-tools",
+    "order": 5,
+    "icon": "Cpu",
+    "ar": "أدوات التشغيل المحلي",
+    "en": "Local Inference Tools",
+    "fr": "Outils d'Inférence Locale",
+    "appSection": "local",
+    "count": 28
+  },
+  {
+    "id": "ai-chatbot-uis",
+    "order": 6,
+    "icon": "MessageSquare",
+    "ar": "واجهات الدردشة مفتوحة المصدر",
+    "en": "AI Chatbot UIs",
+    "fr": "Interfaces Chatbot IA",
+    "appSection": "local",
+    "count": 10
+  },
+  {
+    "id": "audio-speech-models",
+    "order": 7,
+    "icon": "AudioWaveform",
+    "ar": "نماذج الصوت والكلام",
+    "en": "Audio & Speech Models",
+    "fr": "Modèles Audio & Parole",
+    "appSection": "audio",
+    "count": 7
+  },
+  {
+    "id": "ai-coding-assistants",
+    "order": 8,
+    "icon": "Terminal",
+    "ar": "مساعدو البرمجة بالذكاء الاصطناعي",
+    "en": "AI Coding Assistants",
+    "fr": "Assistants de Code IA",
+    "appSection": "coding",
+    "count": 19
+  },
+  {
+    "id": "code-models",
+    "order": 9,
+    "icon": "Code2",
+    "ar": "نماذج البرمجة المتخصصة",
+    "en": "Code Models",
+    "fr": "Modèles de Code",
+    "appSection": "coding",
+    "count": 17
+  },
+  {
+    "id": "embedding-models",
+    "order": 10,
+    "icon": "Dna",
+    "ar": "نماذج التضمين (Embeddings)",
+    "en": "Embedding Models",
+    "fr": "Modèles d'Embedding",
+    "appSection": "rag",
+    "count": 7
+  },
+  {
+    "id": "rag-vector-databases",
+    "order": 11,
+    "icon": "Database",
+    "ar": "قواعد البيانات المتجهية وRAG",
+    "en": "RAG & Vector Databases",
+    "fr": "RAG & Bases Vectorielles",
+    "appSection": "rag",
+    "count": 11
+  },
+  {
+    "id": "agentic-frameworks",
+    "order": 12,
+    "icon": "Bot",
+    "ar": "أطر عمل الوكلاء الذكيين",
+    "en": "Agentic Frameworks",
+    "fr": "Frameworks Agentiques",
+    "appSection": "agents",
+    "count": 28
+  },
+  {
+    "id": "mcp-servers-tools",
+    "order": 13,
+    "icon": "Wrench",
+    "ar": "خوادم وأدوات MCP",
+    "en": "MCP Servers & Tools",
+    "fr": "Serveurs & Outils MCP",
+    "appSection": "agents",
+    "count": 11
+  },
+  {
+    "id": "fine-tuning-tools",
+    "order": 14,
+    "icon": "Sliders",
+    "ar": "أدوات الضبط الدقيق (Fine-tuning)",
+    "en": "Fine-tuning Tools",
+    "fr": "Outils de Fine-tuning",
+    "appSection": "tools",
+    "count": 9
+  },
+  {
+    "id": "prompt-engineering-tools",
+    "order": 15,
+    "icon": "Sparkles",
+    "ar": "أدوات هندسة الأوامر",
+    "en": "Prompt Engineering Tools",
+    "fr": "Outils de Prompt Engineering",
+    "appSection": "tools",
+    "count": 9
+  },
+  {
+    "id": "llm-eval-observability",
+    "order": 16,
+    "icon": "BarChart3",
+    "ar": "التقييم والمراقبة",
+    "en": "LLM Evaluation & Observability",
+    "fr": "Évaluation & Observabilité",
+    "appSection": "tools",
+    "count": 6
+  },
+  {
+    "id": "datasets",
+    "order": 17,
+    "icon": "FolderGit2",
+    "ar": "مجموعات البيانات المفتوحة",
+    "en": "Datasets",
+    "fr": "Jeux de Données",
+    "appSection": "tools",
+    "count": 11
+  },
+  {
+    "id": "model-hosting-platforms",
+    "order": 18,
+    "icon": "Cloud",
+    "ar": "منصات استضافة النماذج",
+    "en": "Model Hosting Platforms",
+    "fr": "Plateformes d'Hébergement",
+    "appSection": "tools",
+    "count": 9
+  },
+  {
+    "id": "learning-resources",
+    "order": 19,
+    "icon": "BookOpen",
+    "ar": "المصادر التعليمية",
+    "en": "Learning Resources",
+    "fr": "Ressources d'Apprentissage",
+    "appSection": "learning",
+    "count": 13
+  },
+  {
+    "id": "resources-leaderboards",
+    "order": 20,
+    "icon": "Trophy",
+    "ar": "التصنيفات والمقارنات",
+    "en": "Resources & Leaderboards",
+    "fr": "Classements & Ressources",
+    "appSection": "leaderboards",
+    "count": 15
+  },
+  {
+    "id": "communities",
+    "order": 21,
+    "icon": "Users",
+    "ar": "المجتمعات والمنتديات",
+    "en": "Communities",
+    "fr": "Communautés",
+    "appSection": "learning",
+    "count": 6
+  }
+]

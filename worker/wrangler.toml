@@ -1,0 +1,19 @@
+name = "omniai-hub-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Comma-separated list of allowed frontend origins (e.g. your GitHub Pages URL)
+ALLOWED_ORIGINS = "http://localhost:5173,https://<your-github-username>.github.io"
+RATE_LIMIT_PER_MINUTE = "30"
+
+# Set secrets via `wrangler secret put <NAME>`:
+# - PROXY_ACCESS_TOKEN (recommended so strangers cannot use your worker quota)
+# - GEMINI_API_KEY
+# - OPENROUTER_API_KEY
+# - GROQ_API_KEY
+# - NVIDIA_API_KEY
+# - HUGGINGFACE_API_KEY
+# - ANYAPI_API_KEY
+# - MISTRAL_API_KEY
+# - COHERE_API_KEY

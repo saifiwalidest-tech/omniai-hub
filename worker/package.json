@@ -1,0 +1,14 @@
+{
+  "name": "omniai-hub-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional Cloudflare Worker Backend Proxy for OmniAI Hub to securely store API keys server-side and bypass browser CORS restrictions.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0",
+    "@cloudflare/workers-types": "^4.20250101.0"
+  }
+}
